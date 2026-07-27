@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "Desafio Seguro",
+    "description": "Coleção de requisições para a API de cotação de seguro (localhost:8080).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["actuator", "health"]
+        }
+      }
+    },
+    {
+      "name": "Cotação válida (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Joao\",\n    \"document\": \"123.456.789-10\",\n    \"birthday\": \"1990-07-10\",\n    \"location\": \"SP\",\n    \"vehicle_value\": 70000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cotacoesSeguro",
+          "host": ["{{baseUrl}}"],
+          "path": ["cotacoesSeguro"]
+        }
+      }
+    },
+    {
+      "name": "Requisição inválida - campo faltando (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Joao\",\n    \"document\": \"123.456.789-10\",\n    \"birthday\": \"1990-07-10\",\n    \"vehicle_value\": 70000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cotacoesSeguro",
+          "host": ["{{baseUrl}}"],
+          "path": ["cotacoesSeguro"]
+        }
+      }
+    },
+    {
+      "name": "UF inválida (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Joao\",\n    \"document\": \"123.456.789-10\",\n    \"birthday\": \"1990-07-10\",\n    \"location\": \"XX\",\n    \"vehicle_value\": 70000\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cotacoesSeguro",
+          "host": ["{{baseUrl}}"],
+          "path": ["cotacoesSeguro"]
+        }
+      }
+    },
+    {
+      "name": "Faixa de cálculo não encontrada (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": {\n    \"name\": \"Joao\",\n    \"document\": \"123.456.789-10\",\n    \"birthday\": \"1990-07-10\",\n    \"location\": \"SP\",\n    \"vehicle_value\": -100\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cotacoesSeguro",
+          "host": ["{{baseUrl}}"],
+          "path": ["cotacoesSeguro"]
+        }
+      }
+    }
+  ]
+}

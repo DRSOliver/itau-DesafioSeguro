@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: API de Cotação de Seguro
+  description: >
+    API responsável por calcular o valor do seguro de um veículo com base
+    no valor do veículo e na UF do cliente.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local
+
+tags:
+  - name: Cotações de Seguro
+    description: Operações relacionadas ao cálculo de cotações de seguro
+
+paths:
+  /cotacoesSeguro:
+    post:
+      tags:
+        - Cotações de Seguro
+      summary: Calcula a cotação de seguro para um cliente
+      description: >
+        Recebe os dados do cliente e do veículo e retorna o valor do seguro
+        calculado de acordo com a faixa de valor do veículo e a UF do
+        cliente. Estrutura do payload conforme especificação do desafio.
+      operationId: calcularCotacaoSeguro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CotacaoSeguroRequisicao'
+            example:
+              customer:
+                name: João
+                document: "123.456.789-10"
+                birthday: "1990-07-10"
+                location: MG
+                vehicle_value: 70000
+      responses:
+        '201':
+          description: Cotação calculada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CotacaoSeguroResposta'
+              example:
+                customer:
+                  name: João
+                  location: MG
+                  value: 2800
+        '400':
+          description: Requisição inválida (dados ausentes ou mal formatados)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroResposta'
+              example:
+                dataHora: "2026-07-26T14:32:00Z"
+                status: 400
+                erro: Requisição Inválida
+                mensagem: "O campo 'vehicle_value' é obrigatório"
+                caminho: /cotacoesSeguro
+        '422':
+          description: Regra de negócio não pôde ser aplicada aos dados enviados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroResposta'
+              example:
+                dataHora: "2026-07-26T14:32:00Z"
+                status: 422
+                erro: Entidade Não Processável
+                mensagem: "Não foi possível determinar uma faixa de cálculo para o valor do veículo informado"
+                caminho: /cotacoesSeguro
+        '500':
+          description: Erro interno inesperado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroResposta'
+              example:
+                dataHora: "2026-07-26T14:32:00Z"
+                status: 500
+                erro: Erro Interno do Servidor
+                mensagem: "Erro inesperado ao processar a solicitação"
+                caminho: /cotacoesSeguro
+
+components:
+  schemas:
+    # Nomes dos campos abaixo seguem literalmente o payload definido no
+    # enunciado do desafio (customer, name, document, birthday, location,
+    # vehicle_value) para garantir compatibilidade com o exemplo fornecido.
+    CotacaoSeguroRequisicao:
+      type: object
+      required:
+        - customer
+      properties:
+        customer:
+          type: object
+          required:
+            - name
+            - document
+            - birthday
+            - location
+            - vehicle_value
+          properties:
+            name:
+              type: string
+              description: Nome do cliente
+              example: João
+            document:
+              type: string
+              description: CPF do cliente
+              example: "123.456.789-10"
+            birthday:
+              type: string
+              format: date
+              description: Data de nascimento do cliente
+              example: "1990-07-10"
+            location:
+              type: string
+              description: UF do cliente
+              enum: [AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO]
+              example: MG
+            vehicle_value:
+              type: number
+              format: double
+              minimum: 0
+              description: Valor de mercado do veículo
+              example: 70000
+
+    CotacaoSeguroResposta:
+      type: object
+      properties:
+        customer:
+          type: object
+          properties:
+            name:
+              type: string
+              description: Nome do cliente
+              example: João
+            location:
+              type: string
+              description: UF do cliente
+              enum: [AC, AL, AP, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PA, PB, PR, PE, PI, RJ, RN, RS, RO, RR, SC, SP, SE, TO]
+              example: MG
+            value:
+              type: number
+              format: double
+              description: Valor do seguro calculado
+              example: 2800
+
+    ErroResposta:
+      type: object
+      properties:
+        dataHora:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          example: 400
+        erro:
+          type: string
+          example: Requisição Inválida
+        mensagem:
+          type: string
+          example: "Descrição legível do erro"
+        caminho:
+          type: string
+          example: /cotacoesSeguro
